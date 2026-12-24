@@ -1,0 +1,124 @@
+table dim_Schemes
+	lineageTag: 2f5e0652-3614-414a-afc8-911b98995466
+
+	column scheme_code
+		dataType: int64
+		formatString: 0
+		lineageTag: cd895b16-52aa-45e4-854e-959153d62b29
+		summarizeBy: none
+		sourceColumn: scheme_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column short_name
+		dataType: string
+		lineageTag: 4bd3e35c-d149-4bab-98fc-f69eb9f8cb2b
+		summarizeBy: none
+		sourceColumn: short_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column category
+		dataType: string
+		lineageTag: 626d8c83-ecd2-4c69-a456-56e14ff21b69
+		summarizeBy: none
+		sourceColumn: category
+
+		annotation SummarizationSetBy = Automatic
+
+	column role
+		dataType: string
+		lineageTag: 511259bf-92d2-40ae-819d-0ae5d9336c8b
+		summarizeBy: none
+		sourceColumn: role
+
+		annotation SummarizationSetBy = Automatic
+
+	column in_sample_portfolio
+		dataType: string
+		lineageTag: 8d1940a3-c2b4-43a3-be14-20374bcaacfc
+		summarizeBy: none
+		sourceColumn: in_sample_portfolio
+
+		annotation SummarizationSetBy = Automatic
+
+	column fund_house
+		dataType: string
+		lineageTag: dd16f82f-14cc-4687-b523-d571bc93fa5b
+		summarizeBy: none
+		sourceColumn: fund_house
+
+		annotation SummarizationSetBy = Automatic
+
+	column scheme_category
+		dataType: string
+		lineageTag: 754d3682-560c-4c9e-aeb5-8151d052d453
+		summarizeBy: none
+		sourceColumn: scheme_category
+
+		annotation SummarizationSetBy = Automatic
+
+	column scheme_name
+		dataType: string
+		lineageTag: ebd717e8-1fed-47ab-9a4a-1891fe68d1d4
+		summarizeBy: none
+		sourceColumn: scheme_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column asset_class
+		dataType: string
+		lineageTag: 6afa3711-9a63-4b00-b351-a94a3581ac07
+		summarizeBy: none
+		sourceColumn: asset_class
+
+		annotation SummarizationSetBy = Automatic
+
+	column sub_category
+		dataType: string
+		lineageTag: b218b240-deb4-4f13-b3cd-96c23b2697e8
+		summarizeBy: none
+		sourceColumn: sub_category
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_direct_growth
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 9b647113-fca8-42b3-a5d3-4d2387df9066
+		summarizeBy: none
+		sourceColumn: is_direct_growth
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_Schemes = m
+		mode: import
+		source =
+				let
+				    S     = api_Schemes,
+				    M     = Table.AddColumn(S, "m", each [json][meta]),
+				    Exp   = Table.ExpandRecordColumn(M, "m",
+				              {"fund_house", "scheme_category", "scheme_name"}),
+				    Clean = Table.TransformColumns(Exp, {{"scheme_category",
+				              each Text.Replace(_, "Schemes - ", "Scheme - "), type text}}),
+				    Cls   = Table.AddColumn(Clean, "asset_class",
+				              each Text.BeforeDelimiter([scheme_category], " Scheme"), type text),
+				    Sub   = Table.AddColumn(Cls, "sub_category",
+				              each Text.Replace(Text.AfterDelimiter([scheme_category], " - "), " Fund", ""),
+				              type text),
+				    Chk   = Table.AddColumn(Sub, "is_direct_growth",
+				              each Text.Contains([scheme_name], "Direct")
+				                   and Text.Contains([scheme_name], "Growth")
+				                   and not Text.Contains([scheme_name], "IDCW"),
+				              type logical),
+				    Out   = Table.SelectColumns(Chk,
+				              {"scheme_code", "short_name", "category", "role", "in_sample_portfolio",
+				               "fund_house", "asset_class", "sub_category", "scheme_category",
+				               "scheme_name", "is_direct_growth"})
+				in
+				    Out
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

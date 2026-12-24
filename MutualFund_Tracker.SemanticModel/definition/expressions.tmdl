@@ -1,0 +1,14 @@
+expression MfBaseUrl = "https://api.mfapi.in/" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 3f3ae9a1-36bf-4228-ba59-5b8e227a1d84
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Text
+
+expression RawBaseUrl = "https://raw.githubusercontent.com/AkhilMittakola153/mutualfund-tracker-powerbi/main/" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 0c41dd5a-8535-48e5-aef5-a0302be7cb93
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Text
+

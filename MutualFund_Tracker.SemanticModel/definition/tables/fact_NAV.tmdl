@@ -1,0 +1,52 @@
+table fact_NAV
+	lineageTag: 336e853b-0fd0-4d22-bcc9-02c87eff567f
+
+	column scheme_code
+		dataType: int64
+		formatString: 0
+		lineageTag: d7a70503-1c4d-47cd-b267-d7dd4d7d1f8e
+		summarizeBy: none
+		sourceColumn: scheme_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 4defa562-f1c1-4b12-b2f5-b137796b2289
+		summarizeBy: none
+		sourceColumn: date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column nav
+		dataType: double
+		lineageTag: 6f77b358-159a-4b57-af40-367123902e22
+		summarizeBy: sum
+		sourceColumn: nav
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition fact_NAV = m
+		mode: import
+		source =
+				let
+				    S     = api_Schemes,
+				    Rows  = Table.AddColumn(S, "nav_tbl", each Table.FromRecords([json][data])),
+				    Keep  = Table.SelectColumns(Rows, {"scheme_code", "nav_tbl"}),
+				    Exp   = Table.ExpandTableColumn(Keep, "nav_tbl", {"date", "nav"}),
+				    Typed = Table.TransformColumns(Exp, {
+				              {"date", each Date.FromText(_, [Format = "dd-MM-yyyy", Culture = "en-US"]), type date},
+				              {"nav",  each Number.FromText(_, "en-US"), type number}}),
+				    Out   = Table.TransformColumnTypes(Typed, {{"scheme_code", Int64.Type}})
+				in
+				    Out
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
