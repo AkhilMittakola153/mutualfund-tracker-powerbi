@@ -1,0 +1,38 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+  "name": "380c67acb2c87219ebb2",
+  "position": {
+    "x": 1110,
+    "y": 90,
+    "z": 4,
+    "height": 110,
+    "width": 385,
+    "tabOrder": 4
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "First NAV Date"
+                }
+              },
+              "queryRef": "_Measures.First NAV Date",
+              "nativeQueryRef": "First NAV Date"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

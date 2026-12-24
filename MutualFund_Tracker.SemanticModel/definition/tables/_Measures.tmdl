@@ -1,0 +1,60 @@
+table _Measures
+	lineageTag: 65b5d9c1-7bd6-47c7-a3fa-28e4d3a2c35c
+
+	measure NAV =
+			
+			IF ( HASONEVALUE ( dim_Schemes[scheme_code] ), SUM ( fact_NAV[nav] ) )
+		formatString: #,0.00
+		lineageTag: e23bb30a-ede4-4739-849a-5699b6171601
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Latest NAV Date' =
+			
+			VAR d = MAX ( dim_Date[Date] )
+			RETURN
+			    IF (
+			        HASONEVALUE ( dim_Schemes[scheme_code] ),
+			        CALCULATE ( MAX ( fact_NAV[date] ), REMOVEFILTERS ( dim_Date ), dim_Date[Date] <= d )
+			    )
+		formatString: yyyy-mm-dd
+		lineageTag: efb8dd48-176c-4472-a0df-df77a434d1f6
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	measure 'Latest NAV' =
+			
+			VAR ld = [Latest NAV Date]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( ld ),
+			        CALCULATE ( SUM ( fact_NAV[nav] ), REMOVEFILTERS ( dim_Date ), dim_Date[Date] = ld )
+			    )
+		formatString: #,0.00
+		lineageTag: 6a9d8a10-8171-4f4f-84b5-930c36419862
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'First NAV Date' =
+			
+			IF (
+			    HASONEVALUE ( dim_Schemes[scheme_code] ),
+			    CALCULATE ( MIN ( fact_NAV[date] ), REMOVEFILTERS ( dim_Date ) )
+			)
+		formatString: yyyy-mm-dd
+		lineageTag: 52fc5288-76b6-451c-88ac-b8a554a2d994
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	partition _Measures = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i44FAA==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Column1 = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Column1", type text}}),
+				    #"Removed Columns" = Table.RemoveColumns(#"Changed Type",{"Column1"})
+				in
+				    #"Removed Columns"
+
+	annotation PBI_ResultType = Table
+

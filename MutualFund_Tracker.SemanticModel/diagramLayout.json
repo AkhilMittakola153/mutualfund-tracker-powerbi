@@ -4,7 +4,7 @@
     {
       "ordinal": 0,
       "scrollPosition": {
-        "x": 0,
+        "x": 0.78143750645858745,
         "y": 0
       },
       "nodes": [
@@ -49,6 +49,19 @@
           },
           "zIndex": 0,
           "expandedHeight": 300
+        },
+        {
+          "location": {
+            "x": 700.78143750645859,
+            "y": 133.03271858357607
+          },
+          "nodeIndex": "_Measures",
+          "nodeLineageTag": "65b5d9c1-7bd6-47c7-a3fa-28e4d3a2c35c",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 0
         }
       ],
       "name": "All tables",
