@@ -1,0 +1,136 @@
+table dim_Date
+	lineageTag: d8881019-1966-4237-931e-3309b74e92b8
+	dataCategory: Time
+
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: yyyy-mm-dd
+		lineageTag: c3c47bbd-338f-4f59-be60-d96317a67430
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: 50e23e0e-7aab-4092-ab96-8fbdf95d39c6
+		summarizeBy: none
+		sourceColumn: Year
+
+		annotation SummarizationSetBy = User
+
+	column MonthNo
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 2bdf9983-1b4a-4c1b-85f9-99e3d0369025
+		summarizeBy: none
+		sourceColumn: MonthNo
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = User
+
+	column Month
+		dataType: string
+		lineageTag: c1fed825-e507-408d-96fe-5f456bec0ddd
+		summarizeBy: none
+		sourceColumn: Month
+		sortByColumn: MonthNo
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column YearMonth
+		dataType: string
+		lineageTag: 874e3583-ac73-42c9-8b71-f3f077f1c465
+		summarizeBy: none
+		sourceColumn: YearMonth
+
+		annotation SummarizationSetBy = Automatic
+
+	column MonthStart
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: a987e470-841b-42f4-8829-e83a0fc15e49
+		summarizeBy: none
+		sourceColumn: MonthStart
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	column Quarter
+		dataType: string
+		lineageTag: e60637c8-007d-45e7-a3bc-7272dcf62a27
+		summarizeBy: none
+		sourceColumn: Quarter
+
+		annotation SummarizationSetBy = Automatic
+
+	column FYNo
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 10eb86a9-a550-4b1e-9cd8-8656436a4ce2
+		summarizeBy: none
+		sourceColumn: FYNo
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = User
+
+	column FY
+		dataType: string
+		lineageTag: ae9a1b32-53e7-48ff-8488-34446bfb0220
+		summarizeBy: none
+		sourceColumn: FY
+		sortByColumn: FYNo
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column IsWeekday
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 2b66541d-d39d-4780-a6ff-a01dc4939463
+		summarizeBy: none
+		sourceColumn: IsWeekday
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_Date = m
+		mode: import
+		source =
+				let
+				    StartDate = #date(2013, 1, 1),
+				    EndDate   = Date.From(DateTime.LocalNow()),
+				    Dates = List.Dates(StartDate, Duration.Days(EndDate - StartDate) + 1, #duration(1, 0, 0, 0)),
+				    T     = Table.FromList(Dates, Splitter.SplitByNothing(), {"Date"}),
+				    Typed = Table.TransformColumnTypes(T, {{"Date", type date}}),
+				    Y   = Table.AddColumn(Typed, "Year", each Date.Year([Date]), Int64.Type),
+				    MN  = Table.AddColumn(Y,  "MonthNo", each Date.Month([Date]), Int64.Type),
+				    M   = Table.AddColumn(MN, "Month", each Date.ToText([Date], [Format = "MMM", Culture = "en-US"]), type text),
+				    YM  = Table.AddColumn(M,  "YearMonth", each Date.ToText([Date], [Format = "yyyy-MM", Culture = "en-US"]), type text),
+				    MS  = Table.AddColumn(YM, "MonthStart", each Date.StartOfMonth([Date]), type date),
+				    Q   = Table.AddColumn(MS, "Quarter", each "Q" & Text.From(Date.QuarterOfYear([Date])), type text),
+				    FYN = Table.AddColumn(Q,  "FYNo", each if Date.Month([Date]) >= 4 then Date.Year([Date]) + 1 else Date.Year([Date]), Int64.Type),
+				    FY  = Table.AddColumn(FYN, "FY", each "FY " & Text.From([FYNo] - 1) & "-" & Text.End(Text.From([FYNo]), 2), type text),
+				    WD  = Table.AddColumn(FY, "IsWeekday", each Date.DayOfWeek([Date], Day.Monday) < 5, type logical)
+				in
+				    WD
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

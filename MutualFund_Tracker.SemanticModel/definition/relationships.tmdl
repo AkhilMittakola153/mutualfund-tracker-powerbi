@@ -2,3 +2,7 @@ relationship f9541a1a-9475-1235-e76a-ab39426185df
 	fromColumn: fact_NAV.scheme_code
 	toColumn: dim_Schemes.scheme_code
 
+relationship 11a78344-fc11-960d-d695-7f36a41771f6
+	fromColumn: fact_NAV.date
+	toColumn: dim_Date.Date
+

@@ -15,10 +15,13 @@ table fact_NAV
 
 	column date
 		dataType: dateTime
+		isHidden
 		formatString: yyyy-mm-dd
 		lineageTag: 4defa562-f1c1-4b12-b2f5-b137796b2289
 		summarizeBy: none
 		sourceColumn: date
+
+		changedProperty = IsHidden
 
 		annotation SummarizationSetBy = Automatic
 
