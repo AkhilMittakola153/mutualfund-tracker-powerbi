@@ -12,3 +12,35 @@ expression RawBaseUrl = "https://raw.githubusercontent.com/AkhilMittakola153/mut
 
 	annotation PBI_ResultType = Text
 
+expression Watchlist =
+		let
+		    Src   = Csv.Document(
+		              Web.Contents(RawBaseUrl, [RelativePath = "data/watchlist.csv"]),
+		              [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+		    Prom  = Table.PromoteHeaders(Src, [PromoteAllScalars = true]),
+		    Typed = Table.TransformColumnTypes(Prom, {
+		              {"scheme_code", Int64.Type}, {"short_name", type text},
+		              {"category", type text}, {"role", type text},
+		              {"in_sample_portfolio", type text}})
+		in
+		    Typed
+	lineageTag: 04fef099-a7b2-41d5-a8c7-e34fa415e023
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression api_Schemes =
+		let
+		    S    = Watchlist,
+		    Json = Table.AddColumn(S, "json", each
+		             Json.Document(Web.Contents(MfBaseUrl,
+		               [RelativePath = "mf/" & Number.ToText([scheme_code])])))
+		in
+		    Json
+	lineageTag: 0d5a3d0a-2568-489d-bf88-f9a66eab296b
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

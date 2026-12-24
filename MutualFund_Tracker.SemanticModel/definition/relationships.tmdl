@@ -1,23 +1,4 @@
-relationship AutoDetected_c7416a4e-1720-4fc9-9c6f-a63d5a25ab02
-	crossFilteringBehavior: bothDirections
-	fromCardinality: one
-	fromColumn: api_Schemes.scheme_code
-	toColumn: Watchlist.scheme_code
-
-relationship AutoDetected_1e9257ba-4f49-410f-9429-6e7beff3353c
-	crossFilteringBehavior: bothDirections
-	fromCardinality: one
-	fromColumn: dim_Schemes.scheme_code
-	toColumn: Watchlist.scheme_code
-
-relationship AutoDetected_a9a2939e-3b81-473e-b640-96312a3f349e
+relationship f9541a1a-9475-1235-e76a-ab39426185df
 	fromColumn: fact_NAV.scheme_code
-	toColumn: Watchlist.scheme_code
-
-relationship AutoDetected_2037ecf7-896f-4b3c-b476-033c91d760be
-	isActive: false
-	crossFilteringBehavior: bothDirections
-	fromCardinality: one
-	fromColumn: dim_Schemes.short_name
-	toColumn: api_Schemes.short_name
+	toColumn: dim_Schemes.scheme_code
 

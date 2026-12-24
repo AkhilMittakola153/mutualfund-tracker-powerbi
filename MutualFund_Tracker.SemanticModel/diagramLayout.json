@@ -10,19 +10,6 @@
       "nodes": [
         {
           "location": {
-            "x": 372.87481101171227,
-            "y": -50
-          },
-          "nodeIndex": "api_Schemes",
-          "nodeLineageTag": "8e8777f1-e864-4c3e-b459-537736b00085",
-          "size": {
-            "height": 224,
-            "width": 234
-          },
-          "zIndex": 0
-        },
-        {
-          "location": {
             "x": 50,
             "y": 143.37695811143476
           },
@@ -36,26 +23,13 @@
         },
         {
           "location": {
-            "x": 336.78143750645859,
-            "y": 224.39752253601318
+            "x": 442.78143750645859,
+            "y": 185.39752253601318
           },
           "nodeIndex": "fact_NAV",
           "nodeLineageTag": "336e853b-0fd0-4d22-bcc9-02c87eff567f",
           "size": {
             "height": 152,
-            "width": 234
-          },
-          "zIndex": 0
-        },
-        {
-          "location": {
-            "x": 193.59101802192771,
-            "y": 468.40689720772934
-          },
-          "nodeIndex": "Watchlist",
-          "nodeLineageTag": "982e2825-b860-4fbf-bd76-1af9f019e77f",
-          "size": {
-            "height": 200,
             "width": 234
           },
           "zIndex": 0

@@ -3,16 +3,19 @@ table fact_NAV
 
 	column scheme_code
 		dataType: int64
+		isHidden
 		formatString: 0
 		lineageTag: d7a70503-1c4d-47cd-b267-d7dd4d7d1f8e
 		summarizeBy: none
 		sourceColumn: scheme_code
 
+		changedProperty = IsHidden
+
 		annotation SummarizationSetBy = Automatic
 
 	column date
 		dataType: dateTime
-		formatString: Long Date
+		formatString: yyyy-mm-dd
 		lineageTag: 4defa562-f1c1-4b12-b2f5-b137796b2289
 		summarizeBy: none
 		sourceColumn: date
@@ -21,13 +24,15 @@ table fact_NAV
 
 		annotation UnderlyingDateTimeDataType = Date
 
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
 	column nav
 		dataType: double
 		lineageTag: 6f77b358-159a-4b57-af40-367123902e22
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: nav
 
-		annotation SummarizationSetBy = Automatic
+		annotation SummarizationSetBy = User
 
 		annotation PBI_FormatHint = {"isGeneralNumber":true}
 

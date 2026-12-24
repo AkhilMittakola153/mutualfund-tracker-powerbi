@@ -13,8 +13,6 @@ annotation PBI_ProTooling = ["DevMode"]
 
 annotation PBI_QueryOrder = ["MfBaseUrl","RawBaseUrl","Watchlist","api_Schemes","dim_Schemes","fact_NAV"]
 
-ref table Watchlist
-ref table api_Schemes
 ref table dim_Schemes
 ref table fact_NAV
 
