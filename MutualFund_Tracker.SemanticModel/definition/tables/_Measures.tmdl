@@ -148,6 +148,58 @@ table _Measures
 
 		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
+	measure 'Rolling 3Y Median' = MEDIAN ( fact_NAV[Rolling 3Y] )
+		formatString: #,0.0%;-#,0.0%;#,0.0%
+		lineageTag: 9b23058a-c473-487c-a768-1c6239e68b8f
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Rolling 3Y Min' = MIN ( fact_NAV[Rolling 3Y] )
+		formatString: #,0.0%;-#,0.0%;#,0.0%
+		lineageTag: 51413248-b164-42e2-a3c0-82546701b630
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Rolling 3Y Max' = MAX ( fact_NAV[Rolling 3Y] )
+		formatString: #,0.0%;-#,0.0%;#,0.0%
+		lineageTag: 38c3b11d-2015-4080-bfce-04b6dc32b934
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Rolling 3Y % Negative' =
+			
+			DIVIDE (
+			    COUNTROWS ( FILTER ( fact_NAV, fact_NAV[Rolling 3Y] < 0 ) ),
+			    COUNT ( fact_NAV[Rolling 3Y] )
+			)
+		formatString: #,0.0%;-#,0.0%;#,0.0%
+		lineageTag: d461423a-ab26-4818-ae25-6755c33b9193
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Rolling 3Y % Beat Nifty' =
+			
+			IF (
+			    SELECTEDVALUE ( dim_Schemes[asset_class] ) = "Equity",
+			    DIVIDE (
+			        COUNTROWS ( FILTER ( fact_NAV,
+			            NOT ISBLANK ( fact_NAV[Rolling 3Y] ) && NOT ISBLANK ( fact_NAV[Bench Rolling 3Y] )
+			            && fact_NAV[Rolling 3Y] > fact_NAV[Bench Rolling 3Y] ) ),
+			        COUNTROWS ( FILTER ( fact_NAV,
+			            NOT ISBLANK ( fact_NAV[Rolling 3Y] ) && NOT ISBLANK ( fact_NAV[Bench Rolling 3Y] ) ) )
+			    )
+			)
+		formatString: #,0.0%;-#,0.0%;#,0.0%
+		lineageTag: 0f47f06d-7307-4521-85c3-a9794bd56d0a
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Rolling 3Y (Line)' = AVERAGE ( fact_NAV[Rolling 3Y] )
+		formatString: #,0.0%;-#,0.0%;#,0.0%
+		lineageTag: 2987d44f-9e9b-4f00-9b9f-15439f19a7ca
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
 	partition _Measures = m
 		mode: import
 		source =
