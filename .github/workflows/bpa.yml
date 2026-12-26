@@ -9,6 +9,9 @@ on:
       - ".github/workflows/bpa.yml"
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   bpa:
     runs-on: windows-latest
@@ -18,8 +21,11 @@ jobs:
 
       - name: Download Tabular Editor 2 (portable)
         shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          $rel   = Invoke-RestMethod "https://api.github.com/repos/TabularEditor/TabularEditor/releases/latest"
+          $headers = @{ Authorization = "Bearer $env:GH_TOKEN"; "User-Agent" = "bpa-workflow" }
+          $rel   = Invoke-RestMethod -Uri "https://api.github.com/repos/TabularEditor/TabularEditor/releases/latest" -Headers $headers
           $asset = $rel.assets | Where-Object { $_.name -like "*Portable*.zip" } | Select-Object -First 1
           if (-not $asset) { throw "Portable zip not found in release $($rel.tag_name)" }
           Write-Host "Tabular Editor $($rel.tag_name): $($asset.name)"
