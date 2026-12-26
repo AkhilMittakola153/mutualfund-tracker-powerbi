@@ -46,6 +46,106 @@ table _Measures
 
 		annotation PBI_FormatHint = {"isDateTimeCustom":true}
 
+	measure 'CAGR 3Y' =
+			
+			VAR Months   = 36
+			VAR EndD     = [Latest NAV Date]
+			VAR EndNav   = [Latest NAV]
+			VAR Target   = EDATE ( EndD, -Months )
+			VAR StartD   = CALCULATE ( MAX ( fact_NAV[date] ), REMOVEFILTERS ( dim_Date ), dim_Date[Date] <= Target )
+			VAR StartNav = CALCULATE ( SUM ( fact_NAV[nav] ), REMOVEFILTERS ( dim_Date ), dim_Date[Date] = StartD )
+			VAR Days     = DATEDIFF ( StartD, EndD, DAY )
+			RETURN
+			    IF (
+			        NOT ISBLANK ( StartD ) && DATEDIFF ( StartD, Target, DAY ) <= 7,
+			        ( EndNav / StartNav ) ^ ( 365 / Days ) - 1
+			    )
+		formatString: #,0.0%;-#,0.0%;#,0.0%
+		lineageTag: 50d1a25f-d449-418d-8ed1-2f8950d95893
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'CAGR 5Y' =
+			
+			VAR Months   = 60
+			VAR EndD     = [Latest NAV Date]
+			VAR EndNav   = [Latest NAV]
+			VAR Target   = EDATE ( EndD, -Months )
+			VAR StartD   = CALCULATE ( MAX ( fact_NAV[date] ), REMOVEFILTERS ( dim_Date ), dim_Date[Date] <= Target )
+			VAR StartNav = CALCULATE ( SUM ( fact_NAV[nav] ), REMOVEFILTERS ( dim_Date ), dim_Date[Date] = StartD )
+			VAR Days     = DATEDIFF ( StartD, EndD, DAY )
+			RETURN
+			    IF (
+			        NOT ISBLANK ( StartD ) && DATEDIFF ( StartD, Target, DAY ) <= 7,
+			        ( EndNav / StartNav ) ^ ( 365 / Days ) - 1
+			    )
+		formatString: #,0.0%;-#,0.0%;#,0.0%
+		lineageTag: 79e44b11-3d93-4a01-acd2-c4229114aaf8
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'CAGR 10Y' =
+			
+			VAR Months   = 120
+			VAR EndD     = [Latest NAV Date]
+			VAR EndNav   = [Latest NAV]
+			VAR Target   = EDATE ( EndD, -Months )
+			VAR StartD   = CALCULATE ( MAX ( fact_NAV[date] ), REMOVEFILTERS ( dim_Date ), dim_Date[Date] <= Target )
+			VAR StartNav = CALCULATE ( SUM ( fact_NAV[nav] ), REMOVEFILTERS ( dim_Date ), dim_Date[Date] = StartD )
+			VAR Days     = DATEDIFF ( StartD, EndD, DAY )
+			RETURN
+			    IF (
+			        NOT ISBLANK ( StartD ) && DATEDIFF ( StartD, Target, DAY ) <= 7,
+			        ( EndNav / StartNav ) ^ ( 365 / Days ) - 1
+			    )
+		formatString: #,0.0%;-#,0.0%;#,0.0%
+		lineageTag: 7204cfab-1f53-4c11-9c01-fed1e64aac42
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'CAGR 1Y' =
+			
+			VAR Months   = 12
+			VAR EndD     = [Latest NAV Date]
+			VAR EndNav   = [Latest NAV]
+			VAR Target   = EDATE ( EndD, -Months )
+			VAR StartD   = CALCULATE ( MAX ( fact_NAV[date] ), REMOVEFILTERS ( dim_Date ), dim_Date[Date] <= Target )
+			VAR StartNav = CALCULATE ( SUM ( fact_NAV[nav] ), REMOVEFILTERS ( dim_Date ), dim_Date[Date] = StartD )
+			VAR Days     = DATEDIFF ( StartD, EndD, DAY )
+			RETURN
+			    IF (
+			        NOT ISBLANK ( StartD ) && DATEDIFF ( StartD, Target, DAY ) <= 7,
+			        EndNav / StartNav - 1
+			    )
+		formatString: #,0.0%;-#,0.0%;#,0.0%
+		lineageTag: 24df38e6-eda4-470e-a07a-b32d9ee39f4c
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Return (Range)' = ```
+			
+			VAR StartTarget = MIN ( dim_Date[Date] )
+			VAR EndNav      = [Latest NAV]
+			VAR StartD      = CALCULATE ( MAX ( fact_NAV[date] ), REMOVEFILTERS ( dim_Date ), dim_Date[Date] <= StartTarget )
+			VAR StartNav    = CALCULATE ( SUM ( fact_NAV[nav] ), REMOVEFILTERS ( dim_Date ), dim_Date[Date] = StartD )
+			RETURN
+			    IF ( NOT ISBLANK ( StartD ) && DATEDIFF ( StartD, StartTarget, DAY ) <= 7, EndNav / StartNav - 1 )
+			
+			```
+		lineageTag: 776d95e2-0aa1-4b15-9664-17d81e6f4616
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'CAGR (Range)' =
+			
+			VAR StartTarget = MIN ( dim_Date[Date] )
+			VAR Days        = DATEDIFF ( StartTarget, [Latest NAV Date], DAY )
+			RETURN
+			    IF ( Days >= 365, ( 1 + [Return (Range)] ) ^ ( 365 / Days ) - 1 )
+		lineageTag: 3ade0758-6c90-485b-bc23-e3f64ddeca26
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
 	partition _Measures = m
 		mode: import
 		source =

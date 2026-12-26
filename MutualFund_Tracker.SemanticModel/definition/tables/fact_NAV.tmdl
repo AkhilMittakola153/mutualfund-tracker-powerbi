@@ -39,6 +39,43 @@ table fact_NAV
 
 		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
+	column 'Rolling 3Y' =
+			
+			VAR s  = fact_NAV[scheme_code]
+			VAR d1 = fact_NAV[date]
+			VAR t  = EDATE ( d1, -36 )
+			VAR d0 = CALCULATE ( MAX ( fact_NAV[date] ), ALL ( fact_NAV ),
+			                     fact_NAV[scheme_code] = s, fact_NAV[date] <= t )
+			VAR n0 = CALCULATE ( MAX ( fact_NAV[nav] ), ALL ( fact_NAV ),
+			                     fact_NAV[scheme_code] = s, fact_NAV[date] = d0 )
+			RETURN
+			    IF (
+			        NOT ISBLANK ( d0 ) && DATEDIFF ( d0, t, DAY ) <= 7,
+			        ( fact_NAV[nav] / n0 ) ^ ( 365 / DATEDIFF ( d0, d1, DAY ) ) - 1
+			    )
+		formatString: #,0.0%;-#,0.0%;#,0.0%
+		lineageTag: 8a18a4d7-8123-424c-8eb0-11bc4f55817d
+		summarizeBy: none
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Bench Rolling 3Y' =
+			
+			VAR b  = LOOKUPVALUE ( dim_Schemes[scheme_code], dim_Schemes[role], "benchmark" )
+			VAR d1 = fact_NAV[date]
+			RETURN
+			    CALCULATE ( MAX ( fact_NAV[Rolling 3Y] ), ALL ( fact_NAV ),
+			                fact_NAV[scheme_code] = b, fact_NAV[date] = d1 )
+		formatString: #,0.0%;-#,0.0%;#,0.0%
+		lineageTag: e2c71f59-de13-440e-b510-f0cc105dbae5
+		summarizeBy: none
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
 	partition fact_NAV = m
 		mode: import
 		source =
