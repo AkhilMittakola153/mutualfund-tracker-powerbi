@@ -132,6 +132,7 @@ table _Measures
 			    IF ( NOT ISBLANK ( StartD ) && DATEDIFF ( StartD, StartTarget, DAY ) <= 7, EndNav / StartNav - 1 )
 			
 			```
+		formatString: #,0.0%;-#,0.0%;#,0.0%
 		lineageTag: 776d95e2-0aa1-4b15-9664-17d81e6f4616
 
 		annotation PBI_FormatHint = {"isGeneralNumber":true}
@@ -142,6 +143,7 @@ table _Measures
 			VAR Days        = DATEDIFF ( StartTarget, [Latest NAV Date], DAY )
 			RETURN
 			    IF ( Days >= 365, ( 1 + [Return (Range)] ) ^ ( 365 / Days ) - 1 )
+		formatString: #,0.0%;-#,0.0%;#,0.0%
 		lineageTag: 3ade0758-6c90-485b-bc23-e3f64ddeca26
 
 		annotation PBI_FormatHint = {"isGeneralNumber":true}
